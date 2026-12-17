@@ -61,6 +61,7 @@ MenuItem(string name, double price ) {
 //----------Dinaminis masyvas--------------//
 MenuItem* menuList = nullptr;
 int menuCount = 0;
+int* choice = nullptr;
 //----------Dinaminis masyvas--------------//
 
 //----------Funkcijos--------------//
@@ -128,14 +129,14 @@ void showMenu() {
     const int dishColWidth = 38; // visual width for dish names
     cout<<setw(40)<<"========== PUSRYCIU MENIU =========="<<endl;
 
-    for (int i = 0; i < meniu.size(); i++) {
+    for (int i = 0; i < menuCount; i++) {
 
-        size_t visLen = utf8Length(meniu[i].menuItem);
+        size_t visLen = utf8Length(menuList[i].getName());
         int padding = (visLen < dishColWidth) ? static_cast<int>(dishColWidth - visLen) : 1;
 
         cout << right << setw(2) << (i + 1) << ". "
-             << left << meniu[i].menuItem << string(padding, ' ')
-             << right << setw(6) << fixed << setprecision(2) << meniu[i].menuPrice
+             << left << menuList[i].getName() << string(padding, ' ')
+             << right << setw(6) << fixed << setprecision(2) << menuList[i].getPrice()
              << " EUR" << '\n';
     }
     cout<<setw(40)<<"========== PUSRYCIU MENIU =========="<<endl;
@@ -146,13 +147,15 @@ void showMenu() {
 //------------------------UZSAKYMAS------------------------//
 void Order() {
 
-    choice.resize(meniu.size(), 0);
+    choice = new int[menuCount]();
+
+
     int numeris, kiekis;
 
     while (true) {
-        cout<<"Pasirinkite patiekala nuo 1 iki 15 (spauskite 0 norint uzbaigti uzsakyma): "<<endl;
+        cout<<"Pasirinkite patiekala nuo 1 iki " <<menuCount<<"(spauskite 0 norint uzbaigti uzsakyma): "<<endl;
         cin>>numeris;
-        if (numeris >= 1 && numeris <= meniu.size()) {
+        if (numeris >= 1 && numeris <= menuCount) {
             cout << "Kiek porciju norite?" << endl;
             cin >> kiekis;
 
@@ -189,19 +192,19 @@ void printCheck(ostream &out) {
      << right << setw(8) << "Kiekis"
      << right << setw(15) << "Suma" << endl;
 
-    for (int i = 0; i < meniu.size(); i++) {
+    for (int i = 0; i < menuCount; i++) {
         if (choice[i] > 0) {
-          double  dishT = meniu[i].menuPrice * choice[i];
+          double  dishT = menuList[i].getPrice() * choice[i];
             Totaldish += dishT;
 
             const int dishColWidth = 42;
 
-            size_t visLen = utf8Length(meniu[i].menuItem);
+            size_t visLen = utf8Length(menuList[i].getName());
             int padding = (visLen < dishColWidth)
                               ? dishColWidth - visLen
                               : 1;
 
-            out << left << meniu[i].menuItem << string(padding, ' ')
+            out << left << menuList[i].getName() << string(padding, ' ')
                 << right << setw(8) << choice[i]
                 << right << setw(15) << fixed << setprecision(2) << dishT<<" EUR"<< endl;
         }
@@ -235,11 +238,16 @@ int main () {
                 ofstream check(Receipt);
                     if (!check.is_open()) {
                         cout << "Nepavyko sukurti cekio failo!" << endl;
-                        return 1;
+
                     }else {
                         printCheck(check);
                         cout<<"Cekis atspausdintas!"<<endl;
                         check.close();
                     }
+
+    delete[] choice;
+    choice = nullptr;
+    delete[] menuList;
+    menuList = nullptr;
    return 0;
 }
